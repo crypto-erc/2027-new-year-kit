@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Buy — 2027 New Year No-KYC Income Reset Kit (USDC on Base)</title>
+<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:36px auto;padding:0 18px;color:#141821;background:#f8fafc;line-height:1.6}
+.card{background:#fff;border:1px solid #d8dee4;border-radius:12px;padding:22px;margin:16px 0}code,.addr{background:#eef2f6;padding:3px 7px;border-radius:6px;word-break:break-all;font-family:ui-monospace,monospace}
+button{background:#0a7f5a;color:#fff;border:0;border-radius:8px;padding:11px 18px;font-weight:600;cursor:pointer}.ok{color:#0a7f5a;font-weight:700}.err{color:#b42318}a{color:#0a58ca}</style></head><body>
+<div class="card"><p class="ok">WORLDWIDE · NO ACCOUNT · NO KYC · NO BANK · NO PAYPAL</p>
+<h1>2027 New Year No-KYC Income Reset Kit</h1>
+<p>90-day sprint plan, interactive tracker, 50 field-tested prompts, verified wallet-only payout rails, 2027 seasonal product calendar, and a Python income ledger script.</p>
+<p><b>Price: 2 USDC on Base</b> — paid directly to the creator wallet, 0% platform fee.</p>
+<ol><li>Send exactly <b>2 USDC on Base (chain 8453)</b> to <div class="addr">0x6951f5ffd55d7bCBb1b569977BbCfc33F48E1Fc6</div></li>
+<li>Click <b>Verify Payment &amp; Unlock</b>. Verification scans the public Base chain from your browser (read-only RPC); nothing is uploaded.</li></ol>
+<button id="verify">Verify Payment &amp; Unlock</button><p id="status"></p>
+<div id="vault" style="display:none" class="card"><h2 class="ok">Payment confirmed — kit unlocked</h2><ul>
+<li><a href="sprint-tracker.html">sprint-tracker.html</a> — free interactive 90-day tracker</li>
+<li><a href="90-DAY-SPRINT.md">90-DAY-SPRINT.md</a> — 4-phase no-KYC income plan</li>
+<li><a href="PROMPTS-50.md">PROMPTS-50.md</a> — 50 field-tested prompts</li>
+<li><a href="PAYOUT-RAILS.md">PAYOUT-RAILS.md</a> — verified payout rails table</li>
+<li><a href="SEASONAL-CALENDAR.md">SEASONAL-CALENDAR.md</a> &amp; <a href="SEASONAL-CALENDAR.csv">.csv</a> — 2027 calendar</li>
+<li><a href="LEDGER-2026.py">LEDGER-2026.py</a> — CSV ledger + recent Base USDC scan</li>
+</ul></div>
+<small>USDC on Base: <code>0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913</code> · Min 2.000000 USDC · Or buy instantly via x402 at <code>GET https://wallet-only-store.x402-paywall-kit.workers.dev/v1/2027/kit</code>.</small>
+</div><script>
+const WALLET="0x6951f5ffd55d7bCBb1b569977BbCfc33F48E1Fc6".toLowerCase(),USDC="0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913".toLowerCase(),MIN=2*1e6;
+const TOPIC="0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
+const PAD="0x000000000000000000000000"+WALLET.slice(2);
+const RPCS=["https://base-rpc.publicnode.com","https://1rpc.io/base","https://mainnet.base.org"];
+async function rpc(method,params){for(const url of RPCS){try{const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method,params})});const j=await r.json();if(j.result!==undefined)return j.result;}catch(e){}}throw new Error("All public Base RPCs unavailable");}
+document.getElementById("verify").onclick=async()=>{const st=document.getElementById("status");st.className="";st.textContent="Scanning Base chain...";
+try{const latest=parseInt(await rpc("eth_blockNumber",[]),16);let hi=latest,lo=Math.max(0,latest-40000);
+for(let i=0;i<12;i++){const logs=await rpc("eth_getLogs",[{address:USDC,fromBlock:"0x"+lo.toString(16),toBlock:"0x"+hi.toString(16),topics:[TOPIC,null,PAD]}]);
+const hit=(logs||[]).find(l=>parseInt(l.data,16)>=MIN);
+if(hit){st.className="ok";st.textContent="Payment confirmed on Base (tx "+hit.transactionHash.slice(0,12)+"...). Unlocking kit.";document.getElementById("vault").style.display="block";return;}
+if(lo===0)break;hi=lo-1;lo=Math.max(0,hi-40000);}
+st.className="err";st.textContent="No payment of >=2 USDC to "+WALLET.slice(0,10)+"... found yet. If you just sent it, wait ~10s and retry.";
+}catch(e){st.className="err";st.textContent="Verification error: "+e.message;}};
+</script></body></html>
