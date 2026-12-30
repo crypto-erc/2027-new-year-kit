@@ -1,0 +1,96 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2027 90-Day Wallet-Only Income Sprint Tracker (Free)</title>
+<style>
+:root{--bg:#0f1420;--card:#182032;--line:#2a3650;--txt:#e9eef8;--mut:#9fb0cc;--acc:#38d9a9;--acc2:#6ea8fe}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--txt);line-height:1.55}
+main{max-width:920px;margin:0 auto;padding:28px 18px 60px}h1{font-size:1.65rem;margin:0 0 6px}h2{font-size:1.15rem;margin:26px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}
+label{display:block;font-size:.85rem;color:var(--mut);margin:0 0 4px}
+select,input[type=number]{background:#0e1422;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-size:.95rem;width:100%}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+button{background:var(--acc);color:#06231b;border:0;border-radius:9px;padding:10px 16px;font-weight:700;cursor:pointer;font-size:.92rem}
+button.sec{background:transparent;color:var(--acc2);border:1px solid var(--line)}
+.bar{height:10px;background:#0e1422;border-radius:99px;overflow:hidden;margin:10px 0;border:1px solid var(--line)}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));width:0;transition:width .25s}
+table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc);cursor:pointer}
+.done{opacity:.55;text-decoration:line-through}small,code{color:var(--mut)}code{background:#0e1422;padding:2px 6px;border-radius:5px}
+.pill{display:inline-block;background:#0e1422;border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:.78rem;color:var(--acc2);margin-right:6px}
+</style></head><body><main>
+<div class="card">
+<p><span class="pill">FREE TOOL</span><span class="pill">NO ACCOUNT</span><span class="pill">RUNS OFFLINE IN YOUR BROWSER</span></p>
+<h1>2027 90-Day Wallet-Only Income Sprint Tracker</h1>
+<p>A practical daily checklist for earning USDC/crypto with <b>no bank, no PayPal and no KYC</b>. Built from 100 live-tested methods, real hackathon case studies and an x402 checkout that settles straight to your wallet. Your progress stays in this browser (localStorage); export it to CSV anytime.</p>
+<div class="grid">
+<div><label>Target</label><select id="goal"><option value="100">$100 proof-of-income</option><option value="500">$500 month-one</option><option value="1000">$1,000 compounding</option></select></div>
+<div><label>Hours per day</label><select id="hours"><option value="1">1 hour/day</option><option value="2" selected>2 hours/day</option><option value="4">4 hours/day</option></select></div>
+<div><label>Primary channel</label><select id="channel">
+<option value="bounty">Bug bounty / security research</option>
+<option value="hackathon" selected>Open-source hackathon / PRs</option>
+<option value="store">Digital product + x402 store</option>
+<option value="tasks">Agent / crypto task boards</option>
+</select></div>
+</div>
+<p><button id="build">Generate my 90-day sprint</button> <button class="sec" id="export">Export CSV</button> <button class="sec" id="reset">Reset ticks</button></p>
+<p><b id="summary"></b></p><div class="bar"><i id="prog"></i></div>
+</div>
+<div class="card"><h2>Your 90-day plan</h2><div id="plan"></div></div>
+<div class="card"><small>Part of the <b>2027 New Year No-KYC Income Reset Kit</b>. Machine-readable &amp; agent-payable versions: <code>/v1/2027/sprint</code>, <code>/v1/2027/season</code>, <code>/v1/2027/ledger</code> on <a href="https://wallet-only-store.x402-paywall-kit.workers.dev">wallet-only-store.x402-paywall-kit.workers.dev</a>. Wallet: <code>0x6951f5ffd55d7bCBb1b569977BbCfc33F48E1Fc6</code>.</small></div>
+</main><script>
+const CH={
+ bounty:{name:"Bug bounty / security research",phases:[
+  ["Days 1-14 · Setup","Create a GitHub + Gmail identity; bind a USDC/Base payout wallet in HackenProof/Immunefi; filter programs with rep<=your rep, no KYC, $0 submission fee; read 3 program scopes."],
+  ["Days 15-35 · Recon","Pick 2 low-submission programs; map all public endpoints and APIs; read their disclosure rules; document normal vs error responses; keep a private finding log."],
+  ["Days 36-60 · First report","Validate one concrete issue with a reproducible PoC (IDOR, access control, business logic, XSS with real impact); submit a clear report with ETH/Base address."],
+  ["Days 61-90 · Repeat","Triage feedback, fix scope misunderstandings, build reputation; submit 2-3 more scoped reports; reinvest first payout into $1-5 submission-fee programs."]]},
+ hackathon:{name:"Open-source hackathon / PRs",phases:[
+  ["Days 1-14 · Pick a live pool","Register on DoraHacks with GitHub; join sponsor Discord; filter hackathons paying crypto/USDT to wallet with no KYC; read reward tiers and rules."],
+  ["Days 15-35 · First accepted item","Fork the target repo; run the build and test suite locally; ship one small, genuinely useful, tested PR (docs fix, run report, indicator, or strategy)."],
+  ["Days 36-60 · Stack accepted work","Submit 2-4 distinct items across tracks; keep one change per PR; include reproduction commands and exact checksums in your submission."],
+  ["Days 61-90 · Claim & compound","Track shortlisted/bounty-accepted labels; submit your BEP20/Base wallet when results are announced; use the payout to fund fees for bigger bounties."]]},
+ store:{name:"Digital product + x402 store",phases:[
+  ["Days 1-14 · Build a real file","Solve one repeated problem for a specific buyer; make a self-contained HTML tool, CSV dataset, checklist or script nobody can gatekeep."],
+  ["Days 15-35 · Wallet-only checkout","Deploy a free Cloudflare Worker with x402 (USDC on Base, PayAI facilitator, payTo=your wallet); add /.well-known/x402, /llms.txt, openapi.json."],
+  ["Days 36-60 · Distribution","Register on x402scan, Settled (/v1/submit), PayAPI Market, 402index; price your cheapest computed endpoint at $0.25; publish a free companion tool."],
+  ["Days 61-90 · Sell a service","Add one high-ticket done-for-you offer ($49-99 USDC) for buyers who already hold USDC; promote where those buyers actually gather."]]},
+ tasks:{name:"Agent / crypto task boards",phases:[
+  ["Days 1-14 · Register once","Import your EVM wallet into Taskmarket (free, set withdrawal address); check BasedAgents, SwarmMemo /work, AgentMesh; ignore boards needing upfront deposits."],
+  ["Days 15-35 · Free entries","Enter 3-5 open bounty contests per week with genuinely complete deliverables; track winning formats, not just submissions."],
+  ["Days 36-60 · Specialize","Double down on the category where you placed highest (research, audits, code, data cleaning); build reusable scripts to deliver faster."],
+  ["Days 61-90 · Withdraw & repeat","Use gasless EIP-3009 withdrawals to your wallet; keep a ledger of every payout and tax-ready CSV."]]}
+};
+function build(){
+ const g=document.getElementById('goal').value,h=document.getElementById('hours').value,c=document.getElementById('channel').value;
+ const cfg=CH[c]; let html='',n=0;
+ for(const [title,tasks] of cfg.phases){
+   html+=`<h3>${title}</h3><table>`;
+   tasks.forEach((t,i)=>{n++;const k=`2027:${c}:${g}:${h}:${n}`;
+     html+=`<tr><td style="width:26px"><input type="checkbox" data-k="${k}" ${localStorage.getItem(k)==='1'?'checked':''}></td><td class="${localStorage.getItem(k)==='1'?'done':''}">${t}</td></tr>`;});
+   html+='</table>';
+ }
+ html+=`<h3>Daily 2-minute habit (${h} hrs/day budget)</h3><table>`;
+ const daily=["Check wallet balance and log any incoming USDC/ETH/Ledger entry","Spend the first 15 minutes on distribution or outreach, not polishing","Ship one verifiable artifact or one concrete outreach message","Write one line in your ledger: what worked, what failed, next step"];
+ daily.forEach(t=>{n++;const k=`2027:${c}:${g}:${h}:${n}`;
+   html+=`<tr><td style="width:26px"><input type="checkbox" data-k="${k}" ${localStorage.getItem(k)==='1'?'checked':''}></td><td class="${localStorage.getItem(k)==='1'?'done':''}">${t}</td></tr>`;});
+ html+='</table>';
+ document.getElementById('plan').innerHTML=html;
+ document.getElementById('summary').textContent=`Channel: ${cfg.name} · Target $${g} · ${h} hrs/day · ${n} checkable steps across 90 days`;
+ document.querySelectorAll('input[type=checkbox]').forEach(cb=>cb.onchange=()=>{
+   localStorage.setItem(cb.dataset.k,cb.checked?'1':'0');cb.nextElementSibling.classList.toggle('done',cb.checked);update();
+ }); update();
+}
+function update(){
+ const all=[...document.querySelectorAll('input[type=checkbox]')];
+ const done=all.filter(x=>x.checked).length;
+ document.getElementById('prog').style.width=(all.length?100*done/all.length:0)+'%';
+}
+document.getElementById('build').onclick=build;
+document.getElementById('reset').onclick=()=>{Object.keys(localStorage).filter(k=>k.startsWith('2027:')).forEach(k=>localStorage.removeItem(k));build();};
+document.getElementById('export').onclick=()=>{
+ const rows=[['done','task']];
+ document.querySelectorAll('input[type=checkbox]').forEach(cb=>rows.push([cb.checked?'yes':'no',cb.nextElementSibling.textContent]));
+ const csv=rows.map(r=>r.map(v=>'"'+v.replace(/"/g,'""')+'"').join(',')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='2027-90-day-sprint.csv';a.click();
+};
+build();
+</script></body></html>
