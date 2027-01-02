@@ -61,10 +61,10 @@ def load_csv(path):
         out = []
         for row in r:
             raw = (row.get(c_amt) or "").strip()
-            m = re.search(r"-?\d+(?:[.,]\d+)?", raw.replace(",", "") if "," in raw and "." not in raw else raw)
-            if not m:
+            raw = re.sub(r"[^0-9.\-]", "", raw)
+            if not re.search(r"[0-9]", raw):
                 continue
-            amt = float(m.group())
+            amt = float(raw)
             if amt == 0:
                 continue
             desc = " ".join(str(row.get(c) or "") for c in headers if c != c_amt)
