@@ -24,7 +24,7 @@ through `https://facilitator.payai.network`:
 
 - `GET /v1/2027/sprint?goal=100&hours=2&channel=hackathon` — **$0.25**: computed 90-day plan JSON
 - `GET /v1/2027/season?date=2027-01-15` — **$0.25**: seasonal demand window + 3 product ideas
-- `GET /v1/2027/ledger?address=0x…` — **$0.25**: recent Base USDC receipt scan JSON
+- `GET /v1/2027/ledger?address=0x…` — **$0.25**: CSV ledger template, 6-category payout classifier rules, `LEDGER-2026.py` and safe Base USDC verification command
 - `GET /v1/2027/kit` — **$2.00**: complete JSON bundle of every file above
 
 Base URL: `https://wallet-only-store.x402-paywall-kit.workers.dev`
